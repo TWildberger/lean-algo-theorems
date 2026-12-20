@@ -38,8 +38,8 @@ namespace AkraBazziRecurrence
 variable {α : Type*} [Fintype α] [Nonempty α]
 variable {T : ℕ → ℝ} {g : ℝ → ℝ} {a b : α → ℝ} {r : α → ℕ → ℕ}
 
-/-- **Continuous Integral-Form Akra–Bazzi Theorem:**
-For any `R : AkraBazziRecurrence T g a b r` whose weighted integrand `x ↦ g x / x ^ (p a b + 1)`
+/-- Continuous integral formulation of the Akra–Bazzi theorem: for any
+`R : AkraBazziRecurrence T g a b r` whose weighted integrand `x ↦ g x / x ^ (p a b + 1)`
 is locally interval-integrable on `[1, ∞)`,
 `T(n) ∈ Θ(n^p * (1 + ∫ x in 1..n, g(x) / x^(p + 1)))`. -/
 theorem isTheta_integral_asympBound (R : AkraBazziRecurrence T g a b r)
