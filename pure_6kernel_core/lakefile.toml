@@ -1,0 +1,9 @@
+name = "algo_pure_core"
+version = "0.3.0"
+defaultTargets = ["AlgoPureCore"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "AlgoPureCore"

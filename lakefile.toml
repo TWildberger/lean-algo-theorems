@@ -1,0 +1,30 @@
+name = "AlgoTheorems"
+version = "0.3.0"
+defaultTargets = ["AlgoTheorems", "Audit"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# Pure proof & algorithm library (`0` `Lean.Elab` compiler imports for external kernel replay)
+[[lean_lib]]
+name = "AlgoTheorems"
+roots = [
+  "AlgoTheorems.Mathlib.Computability.AkraBazzi.Integral",
+  "AlgoTheorems.Mathlib.Computability.AkraBazzi.MasterTheorem",
+  "AlgoTheorems.Mathlib.Computability.AkraBazzi.Leighton",
+  "AlgoTheorems.MasterTheorem",
+  "AlgoTheorems.CanonicalRecurrences",
+  "AlgoTheorems.SortingAndComparisonBounds",
+  "AlgoTheorems.AmortizedAndGraphAlgorithms",
+  "AlgoTheorems.Cslib.TimeM"
+]
+
+# Compile-time `Lean.collectAxioms` purity audit target
+[[lean_lib]]
+name = "Audit"
+roots = ["AlgoTheorems.Audit"]
