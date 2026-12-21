@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use AlgoTheorems in your research or formalization work, please cite it as below."
-title: "AlgoTheorems: Machine-Checked Master Theorems, Akra-Bazzi Extensions, and Algorithmic Complexity in Lean 4"
-version: 0.3.0
-date-released: 2026-12-19
+title: "AlgoTheorems: Machine-Checked Master Theorems, Akra-Bazzi Extensions, Carlson Uniqueness, Ramanujan's Master Theorem, and Algorithmic Complexity in Lean 4"
+version: 0.4.0
+date-released: 2026-12-21
 license: Apache-2.0
 repository-code: "https://github.com/TWildberger/lean-algo-theorems"
 url: "https://twildberger.ai"

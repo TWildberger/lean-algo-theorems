@@ -1,37 +1,41 @@
 # Upstream Submission Guide (`leanprover-community/mathlib4` & `leanprover/cslib`)
 
-This repository (`AlgoTheorems`, Lean `v4.36.0`, Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) is structured so every module compiles locally with zero warnings (`autoImplicit = false`, `module` / `public import` headers, `≤ 100` character line lengths on all Mathlib drop-in files, `0` `sorry`, `0` `native_decide`, standard Lean axioms `{propext, Classical.choice, Quot.sound}` only) while mapping 1-to-1 onto small, reviewable upstream PRs for **`mathlib4`** and **`leanprover/cslib`**.
+This repository (`AlgoTheorems v0.4.0`, Lean `v4.36.0`, Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) is structured so every module compiles locally with zero warnings (`autoImplicit = false`, `module` / `public import` headers, `≤ 100` character line lengths on all Mathlib drop-in files, `0` `sorry`, `0` `native_decide`, standard Lean axioms `{propext, Classical.choice, Quot.sound}` only) while decomposing cleanly into small, reviewable upstream PRs for **`leanprover-community/mathlib4`** and **`leanprover/cslib`**.
 
 ---
 
-## 1. Upstream `leanprover-community/mathlib4` PR Sequence (Closes All 3 Open `AkraBazzi.lean` `TODO`s)
+## 1. Upstream `leanprover-community/mathlib4` PR Architecture
 
-`Mathlib/Computability/AkraBazzi/AkraBazzi.lean` (lines 45–53) lists three open `TODO` items:
-1. Relax `‖r_i(n) - b_i n‖ ∈ o(n / (log n)^2)` to Tom Leighton's sharp condition `O(n / (log n)^(1 + ε))` (`ε > 0`).
-2. Specialize Akra–Bazzi to the Master Theorem (`T(n) = a T(r(n)) + g(n)` and multi-branch generalizations).
-3. Add the continuous integral formulation `T(n) ∈ Θ(n^p (1 + ∫_1^n g(x) / x^(p + 1) dx))`.
-
-To keep PR diffs focused (`~200–700` lines per PR) and avoid pulling `MeasureTheory` into discrete recurrence imports, submit in three small PRs:
-
-### PR 1 — Continuous Integral-Form Akra–Bazzi (`298` lines)
+### A. Continuous Integral-Form Akra–Bazzi (`AkraBazzi.lean` `TODO #3` — `277` LOC)
 * **Source File:** `AlgoTheorems/Mathlib/Computability/AkraBazzi/Integral.lean`
-* **Target Path in `mathlib4`:** `Mathlib/Computability/AkraBazzi/Integral.lean` (plus `public import Mathlib.Computability.AkraBazzi.Integral` in `Mathlib.lean` and removing bullet #3 from `AkraBazzi.lean`'s `TODO` block).
-* **Drop-In Diff Required:** Zero import edits needed (`Integral.lean` imports only stock `Mathlib.*` modules and defines `AkraBazziRecurrence.isTheta_integral_asympBound` and `AkraBazziRecurrence.isTheta_integral_asympBound_of_continuousOn` directly in `namespace AkraBazziRecurrence`).
+* **Target Path in `mathlib4`:** `Mathlib/Computability/AkraBazzi/Integral.lean` (upstream PR [`leanprover-community/mathlib4#47594`](https://github.com/leanprover-community/mathlib4/pull/47594)).
+* **Main Theorems:** `AkraBazziRecurrence.isTheta_integral_asympBound` and `AkraBazziRecurrence.isTheta_integral_asympBound_of_continuousOn`, derived directly from `GrowsPolynomially g` on unit intervals `[u, u + 1]` without monotonicity assumptions.
 
-### PR 2 — The Master Theorem & Polylog / Harmonic Extensions (`1,427` lines, or split into 2 PRs: `Perturbations + Sums` then `MasterTheorem`)
-* **Source File:** `AlgoTheorems/Mathlib/Computability/AkraBazzi/MasterTheorem.lean`
-* **Target Path in `mathlib4`:** `Mathlib/Computability/AkraBazzi/MasterTheorem.lean` (removing bullet #2 from `AkraBazzi.lean`'s `TODO` block).
-* **Key Design Property for Reviewers:** Zero `MeasureTheory` imports — uses elementary Mean-Value telescoping on `(log x)^(k + 1) / (k + 1)`, `log (log x)`, and `x^δ (log x)^k / δ` so discrete algorithm proofs stay lightweight, while covering:
-  * Closed-form exponent `p_const` (`logb (b₀⁻¹) (card α * a₀)`), `p_unique`, and threshold characterizations `p_lt_iff`, `lt_p_iff`, `p_eq_iff`;
-  * Floor/ceiling subproblem perturbations (`dist_nat_div_isLittleO`, `dist_nat_add_div_isLittleO`, `dist_nat_floor_mul_isLittleO`);
-  * Cases 1 (`t < p`), 1b (`k < -1` log-power gap), 2 (`k > -1` polylog & `k = 0` balanced), 2b (`k = -1` harmonic `Θ(n^p log (log n))`), and 3 (`t > p`, any `k : ℝ`).
-* **Drop-In Diff Required:** Zero import edits needed (`MasterTheorem.lean` imports only stock `Mathlib.*` modules).
+### B. Sub-`620`-LOC Seven-PR Decomposition (`upstream_staging/mathlib4_7pr_sub620/`)
 
-### PR 3 — Leighton's `O(n / (log n)^(1 + ε))` Akra–Bazzi Relaxation (`1,116` lines)
+To keep individual `mathlib4` pull requests compact (`≤ 594` LOC per library module, `≤ 100` columns per line, canonical `mathlib4` namespaces), the discrete Master Theorem (`1,427` LOC) and Carlson–Ramanujan Master Theorem (`2,671` LOC) suites are decomposed into two independent compiler-verified PR DAGs (audited via `python3 upstream_staging/mathlib4_7pr_sub620/verify_7pr_dag.py`):
+
+#### Track A — Zero-`MeasureTheory` Master Theorem 3-PR DAG (Closes `AkraBazzi.lean` `TODO #2`)
+1. **`PR_M1` (`Mathlib.Analysis.Asymptotics.LogPowerSum`, `583` LOC — Standalone Root):**
+   * Elementary 1D Mean-Value telescoping asymptotics (`0` `MeasureTheory` imports, `0` `AkraBazzi` imports): `Asymptotics.summable_log_rpow_div_of_lt_neg_one` (`k < -1`), `Asymptotics.isTheta_sum_log_rpow_div` (`k > -1`), critical harmonic `Asymptotics.isTheta_sum_inv_mul_log` (`Θ(log (log n))` at `k = -1`), and `Asymptotics.isBigO_sum_rpow_mul_log_rpow` (`δ > 0`, arbitrary `k : ℝ`).
+2. **`PR_M2` (`Mathlib.Computability.AkraBazzi.AkraBazziPerturbations`, `209` LOC — Standalone Root):**
+   * Critical exponent characterizations (`p_lt_iff`, `lt_p_iff`, `p_eq_iff`, `p_const`, `p_unique`) and floor/ceiling subproblem perturbations (`isLittleO_of_isBigO_one`, `dist_nat_div_isLittleO`, `dist_nat_add_div_isLittleO`, `dist_nat_floor_mul_isLittleO`).
+3. **`PR_M3` (`Mathlib.Computability.AkraBazzi.MasterTheorem`, `594` LOC — Depends on `PR_M1`, `PR_M2`):**
+   * Complete `MeasureTheory`-free Master Theorem across Case 1 (`master_case1_of_summable`, `master_case1_rpow`), Log-Gap Case 1b (`master_case1_log_gap`, `k < -1`), Polylog & Balanced Case 2 (`master_case2_polylog` for `k > -1`, `master_case2_balanced`), Critical Harmonic Case 2b (`master_case2_critical_inv_log`, `k = -1`), and Case 3 (`drivingFn_isBigO_T`, `master_case3_rpow_log`, `master_case3_rpow`).
+
+#### Track B — Carlson's Uniqueness Theorem & Hardy's Ramanujan Master Theorem 4-PR DAG
+1. **`PR_R1` (`Mathlib.Analysis.Complex.SineAndPhragmenLindelof`, `569` LOC — Standalone Root):**
+   * Complex sine modulus bounds (`Complex.norm_sin_sq_eq_sin_sq_add_sinh_sq`, `abs_sinh_im_le_norm_sin`, `abs_sin_re_le_norm_sin`, `norm_sin_le_exp_abs_im`, `norm_sin_pi_half_add_mul_I`, `sinLowerConst_le_norm_sin_pi`), `Complex.IsCarlsonGrowth`, `PhragmenLindelof.anisotropic_right_half_plane`, and `PhragmenLindelof.superpolynomialDecay_of_sin_quotient`.
+2. **`PR_R2` (`Mathlib.Analysis.Complex.Carlson`, `496` LOC — Depends on `PR_R1`):**
+   * Exponential-type-`π` sharpness falsifiers (`Complex.carlson_boundary_falsifier_sin_pi`, `ramanujan_symbol_nonunique_at_type_pi`) and `dslope`-quotient Carlson half-plane & entire uniqueness (`carlson_eq_zero_on_right_half_plane`, `carlson_eqOn_right_half_plane`, `carlson_entire_eq_of_nat_eq`, `ramanujan_symbol_unique_on_half_plane`, `ramanujan_symbol_unique_entire`).
+3. **`PR_R3` (`Mathlib.Analysis.MellinTransform.RamanujanMaster`, `526` LOC — Depends on `PR_R1`):**
+   * `mellin_mellinInv_eq`, `IsHardyRamanujanSymbol`, rectangular Cauchy–Goursat contour shifting `hardyMellinBarnes_contour_shift`, and Hardy's Mellin–Barnes strip Ramanujan Master Theorem `hasMellin_hardyRamanujan_strip`.
+4. **`PR_R4` (`Mathlib.Analysis.MellinTransform.BorelRamanujan` `436` LOC + `MathlibTest.RamanujanMasterTest` `308` LOC — Depends on `PR_R2`, `PR_R3`):**
+   * Compact-support Borel–Laplace series Ramanujan Master Theorem (`hasSum_borelRamanujan_series`, `isCarlsonGrowth_borelSymbol_of_compactSupport`, `hasMellin_borelRamanujan_master`) plus concrete exponential and Beta-ratio witnesses (`exp (-x)`, `exp (-a * x)`, `(1 + x)^(-a)`).
+
+### C. Leighton's `O(n / (log n)^(1 + ε))` Akra–Bazzi Relaxation (`AkraBazzi.lean` `TODO #1` — `1,116` LOC)
 * **Source File:** `AlgoTheorems/Mathlib/Computability/AkraBazzi/Leighton.lean`
-* **Two Upstream Placement Options (depending on Mathlib maintainer preference):**
-  1. **Additive (`Mathlib/Computability/AkraBazzi/Leighton.lean`):** Replace `AlgoTheorems.Mathlib.Computability.AkraBazzi.{MasterTheorem,Integral}` with `Mathlib.Computability.AkraBazzi.{MasterTheorem,Integral}`. Preserves backwards compatibility for all existing `AkraBazziRecurrence` callers while providing `LeightonAkraBazziRecurrence.isTheta_asympBound`, `AkraBazziRecurrence.toLeighton`, the strictness witness `not_isLittleO_div_log_rpow_three_halves` (`ε = 1/2`), and 1-line transfers of all Master Theorem and Integral Akra–Bazzi corollaries via `canonicalRecFn`.
-  2. **In-Place Replacement in `SumTransform.lean` & `AkraBazzi.lean`:** Swap `AkraBazziRecurrence.dist_r_b` directly to `∀ i, ∃ ε > 0, (fun n => (r i n : ℝ) - b i * n) =O[atTop] fun n => n / (log n) ^ (1 + ε)` and replace `smoothingFn` (`1 / log x`) with `smoothingFnPow δ` (`(log x) ^ (-δ)` at `δ = uniformEps / 2`), eliminating the `p = 0` derivative case split in `AkraBazzi.lean`.
+* Relaxes `‖r_i(n) - b_i n‖ ∈ o(n / (log n)^2)` to `O(n / (log n)^(1 + ε_i))` (`ε_i > 0`) via fractional-power smoothing `smoothingFnPow δ x = (log x)^(-δ)` at `δ = (min_i ε_i) / 2`, includes strictness witness `not_isLittleO_div_log_rpow_three_halves` (`ε = 1/2`), and transfers all Master Theorem and Integral corollaries via `canonicalRecFn`.
 
 ---
 

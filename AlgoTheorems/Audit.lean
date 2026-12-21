@@ -13,6 +13,7 @@ public import AlgoTheorems.CanonicalRecurrences
 public import AlgoTheorems.SortingAndComparisonBounds
 public import AlgoTheorems.AmortizedAndGraphAlgorithms
 public import AlgoTheorems.Cslib.TimeM
+public import AlgoTheorems.RamanujanMasterTheorem
 import all AlgoTheorems.Mathlib.Computability.AkraBazzi.Integral
 import all AlgoTheorems.Mathlib.Computability.AkraBazzi.MasterTheorem
 import all AlgoTheorems.Mathlib.Computability.AkraBazzi.Leighton
@@ -20,6 +21,7 @@ import all AlgoTheorems.CanonicalRecurrences
 import all AlgoTheorems.SortingAndComparisonBounds
 import all AlgoTheorems.AmortizedAndGraphAlgorithms
 import all AlgoTheorems.Cslib.TimeM
+import all AlgoTheorems.RamanujanMasterTheorem
 public meta import Lean.Util.CollectAxioms
 public meta import Lean.Elab.Command
 
@@ -27,14 +29,15 @@ public meta import Lean.Elab.Command
 # Compile-Time Axiom Purity Audit (`AlgoTheorems.Audit`)
 
 Verifies at compile time via `import all` + `ConstantInfo.thmInfo` + `Lean.collectAxioms` that all
-`101` headline theorems across:
+`130` headline theorems across:
 * `AlgoTheorems.Mathlib.Computability.AkraBazzi.Integral` (`2` theorems),
 * `AlgoTheorems.Mathlib.Computability.AkraBazzi.MasterTheorem` (`22` theorems),
 * `AlgoTheorems.Mathlib.Computability.AkraBazzi.Leighton` (`16` theorems),
 * `AlgoTheorems.CanonicalRecurrences` (`12` theorems),
 * `AlgoTheorems.SortingAndComparisonBounds` (`22` theorems),
-* `AlgoTheorems.AmortizedAndGraphAlgorithms` (`19` theorems), and
-* `AlgoTheorems.Cslib.TimeM` (`8` theorems)
+* `AlgoTheorems.AmortizedAndGraphAlgorithms` (`19` theorems),
+* `AlgoTheorems.Cslib.TimeM` (`8` theorems), and
+* `AlgoTheorems.RamanujanMasterTheorem` (`29` theorems)
 
 are genuine kernel theorem declarations depending exclusively on Lean's three standard axioms
 `{propext, Classical.choice, Quot.sound}` (`0` `sorryAx`, `0` `Lean.ofReduceBool`, `0` custom
@@ -47,7 +50,7 @@ namespace AlgoTheorems.Audit
 
 open Lean Elab Command
 
-/-- Canonical roster of all 101 headline theorems verified across the `AlgoTheorems` library. -/
+/-- Canonical roster of all 130 headline theorems verified across the `AlgoTheorems` library. -/
 meta def headlineTheorems : List Name :=
   [ -- 1. Mathlib/Computability/AkraBazzi/MasterTheorem.lean (22 theorems)
     ``AkraBazziRecurrence.p_lt_iff,
@@ -156,15 +159,45 @@ meta def headlineTheorems : List Name :=
     ``AlgoTheorems.Cslib.TimeM.twoStackDequeueTimed_spec,
     ``AlgoTheorems.Cslib.OracleProg.toDecisionTree_sound_and_height_le,
     ``AlgoTheorems.Cslib.OracleProg.search_timeM_lower_bound,
-    ``AlgoTheorems.Cslib.OracleProg.sorting_timeM_lower_bound
+    ``AlgoTheorems.Cslib.OracleProg.sorting_timeM_lower_bound,
+    -- 8. RamanujanMasterTheorem.lean (Carlson's Uniqueness & Hardy's Ramanujan Master Theorem: 29 theorems)
+    ``RamanujanMaster.norm_sin_sq_eq_sin_sq_add_sinh_sq,
+    ``RamanujanMaster.abs_sinh_im_le_norm_sin,
+    ``RamanujanMaster.abs_sin_re_le_norm_sin,
+    ``RamanujanMaster.norm_sin_le_exp_abs_im,
+    ``RamanujanMaster.norm_sin_pi_half_add_mul_I,
+    ``RamanujanMaster.carlson_boundary_falsifier_sin_pi,
+    ``RamanujanMaster.ramanujan_symbol_nonunique_at_type_pi,
+    ``RamanujanMaster.IsCarlsonClass.sub,
+    ``RamanujanMaster.anisotropic_bound_of_isCarlsonClass,
+    ``RamanujanMaster.carlson_eq_zero_on_right_half_plane_of_pos_nat,
+    ``RamanujanMaster.carlson_eq_zero_on_right_half_plane,
+    ``RamanujanMaster.carlson_eqOn_right_half_plane,
+    ``RamanujanMaster.carlson_entire_eq_of_nat_eq,
+    ``RamanujanMaster.ramanujan_symbol_unique_on_half_plane,
+    ``RamanujanMaster.ramanujan_symbol_unique_entire,
+    ``RamanujanMaster.mellin_mellinInv_eq,
+    ``RamanujanMaster.hardyNormalizedSymbol_div_factorial,
+    ``RamanujanMaster.gamma_mul_hardyNormalizedSymbol_neg,
+    ``RamanujanMaster.hardyMellinBarnes_contour_shift,
+    ``RamanujanMaster.hasMellin_hardyRamanujan_strip,
+    ``RamanujanMaster.hasSum_borelRamanujan_series,
+    ``RamanujanMaster.isCarlsonClass_const,
+    ``RamanujanMaster.isCarlsonClass_cpow,
+    ``RamanujanMaster.isCarlsonClass_borelSymbol_of_compactSupport,
+    ``RamanujanMaster.hasMellin_borelRamanujan_master,
+    ``RamanujanMaster.ramanujan_witness_exp_neg_mul,
+    ``RamanujanMaster.ramanujan_witness_exp_neg,
+    ``RamanujanMaster.ramanujan_witness_one_add_rpow_neg,
+    ``RamanujanMaster.isHardyRamanujanSymbol_beta_ratio
   ]
 
 meta def allowedAxioms : List Name :=
   [``propext, ``Classical.choice, ``Quot.sound]
 
 run_cmd do
-  if headlineTheorems.length != 101 then
-    throwError m!"[AUDIT FAIL] Expected 101 headline theorems, got {headlineTheorems.length}"
+  if headlineTheorems.length != 130 then
+    throwError m!"[AUDIT FAIL] Expected 130 headline theorems, got {headlineTheorems.length}"
   let pConstAxs ← collectAxioms ``AkraBazziRecurrence.p_const
   unless pConstAxs.contains ``propext do
     throwError "[AUDIT FAIL] collectAxioms did not traverse cross-module theorem proof terms!"

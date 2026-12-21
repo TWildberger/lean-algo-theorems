@@ -1,5 +1,5 @@
 name = "AlgoTheorems"
-version = "0.3.0"
+version = "0.4.0"
 defaultTargets = ["AlgoTheorems", "Audit"]
 
 [leanOptions]
@@ -21,7 +21,8 @@ roots = [
   "AlgoTheorems.CanonicalRecurrences",
   "AlgoTheorems.SortingAndComparisonBounds",
   "AlgoTheorems.AmortizedAndGraphAlgorithms",
-  "AlgoTheorems.Cslib.TimeM"
+  "AlgoTheorems.Cslib.TimeM",
+  "AlgoTheorems.RamanujanMasterTheorem"
 ]
 
 # Compile-time `Lean.collectAxioms` purity audit target
